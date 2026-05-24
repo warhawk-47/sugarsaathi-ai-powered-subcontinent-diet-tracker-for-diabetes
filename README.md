@@ -1,6 +1,6 @@
 # Cloudflare AI Chat Agent
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/warhawk-47/sugarsaathi-ai-powered-subcontinent-diet-tracker-for-diabetes)
 
 A production-ready AI-powered chat application built with React, TypeScript, and Cloudflare Workers. Features real-time streaming responses, tool calling, session management, and seamless integration with multiple AI providers through Cloudflare AI Gateway.
 
@@ -73,7 +73,7 @@ Deploy to Cloudflare Workers:
 bun run deploy
 ```
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/warhawk-47/sugarsaathi-ai-powered-subcontinent-diet-tracker-for-diabetes)
 
 Before deploying, configure your environment variables in `wrangler.jsonc`:
 
