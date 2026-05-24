@@ -27,29 +27,27 @@ export function FoodLoggerSheet({ open, onOpenChange }: FoodLoggerSheetProps) {
     setIsTyping(true);
     try {
       const response = await chatService.sendMessage(trimmedInput);
-      // In this template, the chatService returns success: true and the agent state is updated.
-      // We'll fetch updated messages to find tool calls.
       const freshMessages = await chatService.getMessages();
       if (freshMessages.success && freshMessages.data?.messages) {
         const lastMsg = freshMessages.data.messages[freshMessages.data.messages.length - 1];
-        // Update local UI
         if (lastMsg && lastMsg.role === 'assistant') {
           setMessages(prev => [...prev, { role: 'assistant', content: lastMsg.content }]);
         }
-        // Process tool calls for food logging
         const toolCalls = lastMsg?.toolCalls;
         if (toolCalls) {
           toolCalls.forEach(tc => {
-            if (tc.name === 'log_food_intake' && tc.arguments?.meals) {
-              const mealsToLog = (tc.arguments.meals as any[]);
+            if (tc.name === 'log_food_intake' && tc.arguments?.meals && Array.isArray(tc.arguments.meals)) {
+              const mealsToLog = tc.arguments.meals as any[];
               mealsToLog.forEach(m => {
-                addMeal({
-                  name: m.name,
-                  items: m.items,
-                  carbs: m.carbs,
-                  glycemicLoad: m.glycemicLoad,
-                  type: m.type
-                });
+                if (m.name && m.carbs !== undefined && m.glycemicLoad !== undefined) {
+                  addMeal({
+                    name: m.name,
+                    items: Array.isArray(m.items) ? m.items : [],
+                    carbs: Number(m.carbs),
+                    glycemicLoad: Number(m.glycemicLoad),
+                    type: m.type === 'non-veg' ? 'non-veg' : 'veg'
+                  });
+                }
               });
               toast.success(`Logged ${mealsToLog.length} meal(s) to your dashboard!`);
             }
@@ -59,7 +57,7 @@ export function FoodLoggerSheet({ open, onOpenChange }: FoodLoggerSheetProps) {
         toast.error(response.error);
       }
     } catch (err) {
-      console.error(err);
+      console.error('Food logging error:', err);
       toast.error('Failed to communicate with SugarSaathi');
     } finally {
       setIsTyping(false);

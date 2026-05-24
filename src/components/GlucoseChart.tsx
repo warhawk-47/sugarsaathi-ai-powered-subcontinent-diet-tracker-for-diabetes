@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Meal } from '@/store/useFoodStore';
-import { parse, format, addMinutes, startOfDay, isAfter, isBefore } from 'date-fns';
+import { parse, format, addMinutes, startOfDay, isValid } from 'date-fns';
 interface GlucoseChartProps {
   meals: Meal[];
 }
@@ -17,11 +17,13 @@ export function GlucoseChart({ meals }: GlucoseChartProps) {
       // Add "bumps" for meals
       meals.forEach(meal => {
         try {
+          if (!meal.time) return;
           const mealTime = parse(meal.time, 'hh:mm a', today);
+          if (!isValid(mealTime)) return;
           const minutesDiff = (currentTime.getTime() - mealTime.getTime()) / (1000 * 60);
           // Glucose spike model: peaks at 60 mins, fades by 180 mins
           if (minutesDiff > 0 && minutesDiff < 180) {
-            const intensity = meal.glycemicLoad * 2.5;
+            const intensity = (meal.glycemicLoad || 0) * 2.5;
             // Simplified Gaussian-ish curve
             const spike = intensity * Math.exp(-Math.pow(minutesDiff - 60, 2) / 2000);
             value += spike;
@@ -61,7 +63,7 @@ export function GlucoseChart({ meals }: GlucoseChartProps) {
           domain={[70, 'auto']}
         />
         <Tooltip
-          labelFormatter={(label, payload) => payload[0]?.payload?.fullTime || label}
+          labelFormatter={(_, payload) => payload[0]?.payload?.fullTime || ''}
           contentStyle={{
             borderRadius: '8px',
             border: '2px solid #333',

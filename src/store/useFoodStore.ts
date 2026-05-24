@@ -148,7 +148,7 @@ export const useFoodStore = create<FoodState>()(
           {
             ...mealData,
             id: crypto.randomUUID(),
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            time: format(new Date(), 'hh:mm a'),
             date: format(new Date(), 'yyyy-MM-dd')
           }
         ]
