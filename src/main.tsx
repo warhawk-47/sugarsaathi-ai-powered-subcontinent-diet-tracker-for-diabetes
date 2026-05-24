@@ -14,6 +14,7 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import InsightsPage from '@/pages/InsightsPage';
 import HistoryPage from '@/pages/HistoryPage';
+import SuggestionsPage from '@/pages/SuggestionsPage';
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -29,6 +30,11 @@ const router = createBrowserRouter([
   {
     path: "/history",
     element: <HistoryPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/suggestions",
+    element: <SuggestionsPage />,
     errorElement: <RouteErrorBoundary />,
   }
 ]);

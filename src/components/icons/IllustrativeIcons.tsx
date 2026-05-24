@@ -58,3 +58,15 @@ export const UserIcon = () => (
     <circle cx="12" cy="7" r="4" />
   </svg>
 );
+export const IdeaIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
+    <path d="M9 18h6" />
+    <path d="M10 22h4" />
+    <path d="M12 2v1" />
+    <path d="m5 5 1.5 1.5" />
+    <path d="M2 12h1" />
+    <path d="M12 5a7 7 0 0 0-7 7c0 2.5 2 4.5 2 7h10c0-2.5 2-4.5 2-7a7 7 0 0 0-7-7Z" />
+    <path d="m19 5-1.5 1.5" />
+    <path d="M22 12h-1" />
+  </svg>
+);

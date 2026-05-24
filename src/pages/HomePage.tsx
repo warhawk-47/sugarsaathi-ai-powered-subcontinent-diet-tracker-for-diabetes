@@ -1,18 +1,19 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Info, LayoutDashboard, Settings } from 'lucide-react';
+import { Plus, LayoutDashboard, Settings, Sparkles, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { DailyProgress } from '@/components/DailyProgress';
 import { GlucoseChart } from '@/components/GlucoseChart';
 import { MealCard } from '@/components/MealCard';
 import { FoodLoggerSheet } from '@/components/FoodLoggerSheet';
+import { MealSuggestions } from '@/components/MealSuggestions';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { useFoodStore } from '@/store/useFoodStore';
+import { useFoodStore, getPersonalizedSuggestions } from '@/store/useFoodStore';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProfileModal } from '@/components/ProfileModal';
 export function HomePage() {
   const [isLoggerOpen, setIsLoggerOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  // Zustand Zero-Tolerance Selectors
   const meals = useFoodStore(s => s.meals);
   const dailyGoals = useFoodStore(s => s.dailyGoals);
   const profileName = useFoodStore(s => s.userProfile.name);
@@ -22,6 +23,10 @@ export function HomePage() {
   }, [meals]);
   const totalCarbs = useMemo(() => todaysMeals.reduce((acc, m) => acc + m.carbs, 0), [todaysMeals]);
   const totalGL = useMemo(() => todaysMeals.reduce((acc, m) => acc + m.glycemicLoad, 0), [todaysMeals]);
+  const personalizedSuggestions = useMemo(() => 
+    getPersonalizedSuggestions(totalCarbs, totalGL, dailyGoals.carbs, dailyGoals.glycemicLoad).slice(0, 2),
+    [totalCarbs, totalGL, dailyGoals]
+  );
   return (
     <AppLayout container className="bg-paper">
       <div className="space-y-10 animate-fade-in">
@@ -37,9 +42,9 @@ export function HomePage() {
           </div>
           <div className="flex gap-3">
             <ThemeToggle className="relative top-0 right-0" />
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setIsProfileOpen(true)}
               className="sketchy-border rounded-full w-10 h-10 bg-white"
             >
@@ -47,7 +52,6 @@ export function HomePage() {
             </Button>
           </div>
         </header>
-        {/* Daily Summary Rings */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="sketchy-border bg-white p-6 flex flex-col items-center justify-center space-y-4">
             <h3 className="text-xl font-bold font-display">Today's Load</h3>
@@ -63,7 +67,6 @@ export function HomePage() {
             </div>
           </div>
         </section>
-        {/* Meal Timeline */}
         <section className="space-y-6">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold font-display border-b-4 border-dashed border-warmSand/30 pb-1">Today's Meals</h2>
@@ -88,6 +91,18 @@ export function HomePage() {
               <span className="text-muted-foreground font-bold group-hover:text-saffron">Add another meal</span>
             </button>
           </div>
+        </section>
+        <section className="space-y-6 pt-4">
+          <div className="flex justify-between items-end">
+            <div>
+              <h2 className="text-2xl font-bold font-display text-teal">Thinking about your next meal?</h2>
+              <p className="text-sm text-muted-foreground">Quick suggestions based on your progress</p>
+            </div>
+            <Link to="/suggestions" className="text-teal font-bold flex items-center gap-1 hover:underline text-sm">
+              View All <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <MealSuggestions suggestions={personalizedSuggestions} title="" />
         </section>
         <footer className="pt-12 text-center text-xs text-muted-foreground">
           <div className="max-w-2xl mx-auto space-y-2">

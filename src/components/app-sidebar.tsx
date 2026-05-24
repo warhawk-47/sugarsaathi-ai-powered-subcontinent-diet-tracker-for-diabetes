@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LayoutDashboard, LineChart, History, Settings, User } from "lucide-react";
+import { LayoutDashboard, LineChart, History, Settings, User, Sparkles } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -20,6 +20,7 @@ export function AppSidebar(): JSX.Element {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const menuItems = [
     { title: "Dashboard", icon: LayoutDashboard, path: "/" },
+    { title: "Meal Suggestions", icon: Sparkles, path: "/suggestions" },
     { title: "Weekly Insights", icon: LineChart, path: "/insights" },
     { title: "Meal History", icon: History, path: "/history" },
   ];
@@ -66,7 +67,7 @@ export function AppSidebar(): JSX.Element {
             <SidebarGroupLabel className="px-4 text-xs font-bold uppercase text-muted-foreground mb-2">Account</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton 
+                <SidebarMenuButton
                   onClick={() => setIsProfileOpen(true)}
                   className="h-10 px-4 rounded-xl hover:bg-accent/50 text-foreground/70"
                 >
