@@ -1,72 +1,81 @@
-/* This is a demo sidebar. **COMPULSORY** Edit this file to customize the sidebar OR remove it from appLayout OR don't use appLayout at all */
 import React from "react";
-import { Home, Layers, Compass, Star, Settings, LifeBuoy } from "lucide-react";
+import { LayoutDashboard, LineChart, History, Settings, User } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
-  SidebarSeparator,
-  SidebarInput,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuAction,
-  SidebarMenuBadge,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar";
-
+import { SparklesIcon } from "@/components/icons/IllustrativeIcons";
+import { Link, useLocation } from "react-router-dom";
+import { cn } from "@/lib/utils";
 export function AppSidebar(): JSX.Element {
+  const location = useLocation();
+  const menuItems = [
+    { title: "Dashboard", icon: LayoutDashboard, path: "/" },
+    { title: "Weekly Insights", icon: LineChart, path: "/insights" },
+    { title: "Meal History", icon: History, path: "/history" },
+  ];
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1">
-          <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-purple-500" />
-          <span className="text-sm font-medium">Demo Sidebar</span>
+    <Sidebar className="border-r-2 border-black/10">
+      <SidebarHeader className="p-4 paper-bg">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-saffron rounded-xl flex items-center justify-center sketchy-border">
+            <SparklesIcon />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xl font-bold font-display text-saffron leading-none">SugarSaathi</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Health Guide</span>
+          </div>
         </div>
-        <SidebarInput placeholder="Search" />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="paper-bg px-2">
         <SidebarGroup>
+          <SidebarGroupLabel className="px-4 text-xs font-bold uppercase text-muted-foreground mb-2">Navigation</SidebarGroupLabel>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
-                <a href="#"><Home /> <span>Home</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Layers /> <span>Projects</span></a>
-              </SidebarMenuButton>
-              <SidebarMenuAction>
-                <Star className="size-4" />
-              </SidebarMenuAction>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Compass /> <span>Explore</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {menuItems.map((item) => (
+              <SidebarMenuItem key={item.path}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === item.path}
+                  className={cn(
+                    "h-12 px-4 rounded-xl transition-all duration-200",
+                    location.pathname === item.path 
+                      ? "bg-saffron/10 text-saffron sketchy-border font-bold shadow-none" 
+                      : "hover:bg-accent/50 text-foreground/70"
+                  )}
+                >
+                  <Link to={item.path}>
+                    <item.icon className={cn("w-5 h-5", location.pathname === item.path ? "text-saffron" : "text-teal")} />
+                    <span className="ml-3">{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarGroup>
-
-        <SidebarSeparator />
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
+        <SidebarGroup className="mt-auto mb-4">
+          <SidebarGroupLabel className="px-4 text-xs font-bold uppercase text-muted-foreground mb-2">Account</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Star /> <span>Starred</span></a>
+              <SidebarMenuButton className="h-10 px-4 rounded-xl hover:bg-accent/50 text-foreground/70">
+                <User className="w-5 h-5 text-teal" />
+                <span className="ml-3">Profile Settings</span>
               </SidebarMenuButton>
-              <SidebarMenuBadge>5</SidebarMenuBadge>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
-        <div className="px-2 text-xs text-muted-foreground">A simple shadcn sidebar</div>
+      <SidebarFooter className="p-4 border-t-2 border-dashed border-muted paper-bg">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+          <span className="text-xs font-medium text-muted-foreground">AI Assistant Active</span>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
