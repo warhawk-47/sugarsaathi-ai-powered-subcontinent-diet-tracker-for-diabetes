@@ -25,8 +25,8 @@ import { toast } from 'sonner';
 import { UserIcon } from '@/components/icons/IllustrativeIcons';
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
-  dailyCarbLimit: z.number().min(50).max(500),
-  dailyGLLimit: z.number().min(20).max(300),
+  dailyCarbLimit: z.coerce.number().min(50).max(500),
+  dailyGLLimit: z.coerce.number().min(20).max(300),
 });
 type ProfileFormValues = z.infer<typeof profileSchema>;
 interface ProfileModalProps {
@@ -86,12 +86,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   <FormItem>
                     <FormLabel className="font-bold">Carb Goal (g)</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(e.target.value === '' ? 0 : Number(e.target.value))}
-                        className="sketchy-border focus-visible:ring-saffron" 
-                      />
+                      <Input type="number" {...field} className="sketchy-border focus-visible:ring-saffron" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -104,12 +99,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   <FormItem>
                     <FormLabel className="font-bold">GL Goal</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(e.target.value === '' ? 0 : Number(e.target.value))}
-                        className="sketchy-border focus-visible:ring-teal" 
-                      />
+                      <Input type="number" {...field} className="sketchy-border focus-visible:ring-teal" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

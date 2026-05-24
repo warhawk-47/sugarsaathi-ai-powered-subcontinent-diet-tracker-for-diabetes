@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Info, LayoutDashboard } from 'lucide-react';
+import { Plus, Info, LayoutDashboard, Settings } from 'lucide-react';
 import { DailyProgress } from '@/components/DailyProgress';
 import { GlucoseChart } from '@/components/GlucoseChart';
 import { MealCard } from '@/components/MealCard';
@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useFoodStore } from '@/store/useFoodStore';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { ProfileModal } from '@/components/ProfileModal';
 export function HomePage() {
   const [isLoggerOpen, setIsLoggerOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   // Zustand Zero-Tolerance Selectors
   const meals = useFoodStore(s => s.meals);
   const dailyGoals = useFoodStore(s => s.dailyGoals);
@@ -24,17 +26,24 @@ export function HomePage() {
     <AppLayout container className="bg-paper">
       <div className="space-y-10 animate-fade-in">
         <header className="flex justify-between items-center">
-          <div>
+          <div className="cursor-pointer group" onClick={() => setIsProfileOpen(true)}>
             <div className="flex items-center gap-3 mb-1">
               <LayoutDashboard className="w-6 h-6 text-saffron" />
-              <h1 className="text-4xl md:text-5xl font-bold text-saffron">Namaste, {profileName.split(' ')[0]}</h1>
+              <h1 className="text-4xl md:text-5xl font-bold text-saffron group-hover:underline decoration-dashed">
+                Namaste, {profileName.split(' ')[0]}
+              </h1>
             </div>
             <p className="text-muted-foreground italic">Your empathetic diabetes diet guide</p>
           </div>
           <div className="flex gap-3">
             <ThemeToggle className="relative top-0 right-0" />
-            <Button variant="ghost" size="icon" className="sketchy-border rounded-full w-10 h-10 bg-white">
-              <Info className="w-5 h-5 text-teal" />
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setIsProfileOpen(true)}
+              className="sketchy-border rounded-full w-10 h-10 bg-white"
+            >
+              <Settings className="w-5 h-5 text-teal" />
             </Button>
           </div>
         </header>
@@ -92,6 +101,7 @@ export function HomePage() {
         </footer>
       </div>
       <FoodLoggerSheet open={isLoggerOpen} onOpenChange={setIsLoggerOpen} />
+      <ProfileModal open={isProfileOpen} onOpenChange={setIsProfileOpen} />
     </AppLayout>
   );
 }

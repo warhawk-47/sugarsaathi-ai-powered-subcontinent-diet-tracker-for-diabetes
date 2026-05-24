@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { subDays, format } from 'date-fns';
 export interface Meal {
   id: string;
@@ -25,8 +26,8 @@ interface FoodState {
   };
   addMeal: (meal: Omit<Meal, 'id' | 'time' | 'date'>) => void;
   setProfile: (profile: UserProfile) => void;
+  updateProfile: (updates: Partial<UserProfile>) => void;
 }
-// Helper to generate mock history
 const generateMockHistory = (): Meal[] => {
   const history: Meal[] = [];
   for (let i = 1; i <= 7; i++) {
@@ -54,53 +55,63 @@ const generateMockHistory = (): Meal[] => {
   }
   return history;
 };
-export const useFoodStore = create<FoodState>((set) => ({
-  meals: [
+export const useFoodStore = create<FoodState>()(
+  persist(
+    (set) => ({
+      meals: [
+        {
+          id: '1',
+          time: '08:30 AM',
+          name: 'Standard Breakfast',
+          items: ['2 Whole Wheat Roti', 'Moong Dal', 'Tea (No Sugar)'],
+          carbs: 45,
+          glycemicLoad: 12,
+          type: 'veg',
+          date: format(new Date(), 'yyyy-MM-dd')
+        },
+      ],
+      history: generateMockHistory(),
+      userProfile: {
+        name: 'Saathi User',
+        dailyCarbLimit: 200,
+        dailyGLLimit: 100
+      },
+      dailyGoals: {
+        carbs: 200,
+        glycemicLoad: 100
+      },
+      addMeal: (mealData) => set((state) => ({
+        meals: [
+          ...state.meals,
+          {
+            ...mealData,
+            id: crypto.randomUUID(),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            date: format(new Date(), 'yyyy-MM-dd')
+          }
+        ]
+      })),
+      setProfile: (userProfile) => set({ 
+        userProfile, 
+        dailyGoals: { carbs: userProfile.dailyCarbLimit, glycemicLoad: userProfile.dailyGLLimit } 
+      }),
+      updateProfile: (updates) => set((state) => {
+        const newProfile = { ...state.userProfile, ...updates };
+        return {
+          userProfile: newProfile,
+          dailyGoals: {
+            carbs: newProfile.dailyCarbLimit,
+            glycemicLoad: newProfile.dailyGLLimit
+          }
+        };
+      })
+    }),
     {
-      id: '1',
-      time: '08:30 AM',
-      name: 'Standard Breakfast',
-      items: ['2 Whole Wheat Roti', 'Moong Dal', 'Tea (No Sugar)'],
-      carbs: 45,
-      glycemicLoad: 12,
-      type: 'veg',
-      date: new Date().toISOString().split('T')[0]
-    },
-    {
-      id: '2',
-      time: '01:15 PM',
-      name: 'Lunch Special',
-      items: ['1 Katori Brown Rice', 'Chicken Curry', 'Cucumber Raita'],
-      carbs: 55,
-      glycemicLoad: 18,
-      type: 'non-veg',
-      date: new Date().toISOString().split('T')[0]
-    },
-  ],
-  history: generateMockHistory(),
-  userProfile: {
-    name: 'Saathi User',
-    dailyCarbLimit: 200,
-    dailyGLLimit: 100
-  },
-  dailyGoals: {
-    carbs: 200,
-    glycemicLoad: 100
-  },
-  addMeal: (mealData) => set((state) => ({
-    meals: [
-      ...state.meals,
-      {
-        ...mealData,
-        id: crypto.randomUUID(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        date: new Date().toISOString().split('T')[0]
-      }
-    ]
-  })),
-  setProfile: (userProfile) => set({ userProfile, dailyGoals: { carbs: userProfile.dailyCarbLimit, glycemicLoad: userProfile.dailyGLLimit } })
-}));
-// Selectors for Insights
+      name: 'sugar-saathi-storage',
+      storage: createJSONStorage(() => localStorage),
+    }
+  )
+);
 export const getInsights = (meals: Meal[]) => {
   const totalCarbs = meals.reduce((acc, m) => acc + m.carbs, 0);
   const totalGL = meals.reduce((acc, m) => acc + m.glycemicLoad, 0);
