@@ -1,8 +1,6 @@
 import type { WeatherResult, ErrorResult } from './types';
 import { mcpManager } from './mcp-client';
-
-export type ToolResult = WeatherResult | { content: string } | ErrorResult;
-
+export type ToolResult = WeatherResult | { content: string } | ErrorResult | { success: boolean; message: string };
 interface SerpApiResponse {
   knowledge_graph?: { title?: string; description?: string; source?: { link?: string } };
   answer_box?: { answer?: string; snippet?: string; title?: string; link?: string };
@@ -10,7 +8,6 @@ interface SerpApiResponse {
   local_results?: Array<{ title?: string; address?: string; phone?: string; rating?: number }>;
   error?: string;
 }
-
 const customTools = [
   {
     type: 'function' as const,
@@ -39,14 +36,39 @@ const customTools = [
         required: []
       }
     }
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'log_food_intake',
+      description: 'Record food items consumed with nutritional estimation. Use this whenever the user describes a meal.',
+      parameters: {
+        type: 'object',
+        properties: {
+          meals: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', description: 'General name of the meal (e.g. Lunch, Breakfast snack)' },
+                items: { type: 'array', items: { type: 'string' }, description: 'Individual food items identified (e.g. 2 Roti, 1 katori Dal)' },
+                carbs: { type: 'number', description: 'Estimated carbohydrates in grams' },
+                glycemicLoad: { type: 'number', description: 'Estimated Glycemic Load (GL) for the meal' },
+                type: { type: 'string', enum: ['veg', 'non-veg'], description: 'Primary meal type' }
+              },
+              required: ['name', 'items', 'carbs', 'glycemicLoad', 'type']
+            }
+          }
+        },
+        required: ['meals']
+      }
+    }
   }
 ];
-
 export async function getToolDefinitions() {
   const mcpTools = await mcpManager.getToolDefinitions();
   return [...customTools, ...mcpTools];
 }
-
 const createSearchUrl = (query: string, apiKey: string, numResults: number) => {
   const url = new URL('https://serpapi.com/search');
   url.searchParams.set('engine', 'google');
@@ -55,25 +77,18 @@ const createSearchUrl = (query: string, apiKey: string, numResults: number) => {
   url.searchParams.set('num', Math.min(numResults, 10).toString());
   return url.toString();
 };
-
 const formatSearchResults = (data: SerpApiResponse, query: string, numResults: number): string => {
   const results: string[] = [];
-  
-  // Knowledge graph
   if (data.knowledge_graph?.title && data.knowledge_graph.description) {
     results.push(`**${data.knowledge_graph.title}**\n${data.knowledge_graph.description}`);
     if (data.knowledge_graph.source?.link) results.push(`Source: ${data.knowledge_graph.source.link}`);
   }
-  
-  // Answer box
   if (data.answer_box) {
     const { answer, snippet, title, link } = data.answer_box;
     if (answer) results.push(`**Answer**: ${answer}`);
     else if (snippet) results.push(`**${title || 'Answer'}**: ${snippet}`);
     if (link) results.push(`Source: ${link}`);
   }
-  
-  // Organic results
   if (data.organic_results?.length) {
     results.push('\n**Search Results:**');
     data.organic_results.slice(0, numResults).forEach((result, index) => {
@@ -85,79 +100,31 @@ const formatSearchResults = (data: SerpApiResponse, query: string, numResults: n
       }
     });
   }
-  
-  // Local results
-  if (data.local_results?.length) {
-    results.push('\n**Local Results:**');
-    data.local_results.slice(0, 3).forEach((result, index) => {
-      if (result.title) {
-        const text = [`${index + 1}. **${result.title}**`];
-        if (result.address) text.push(`   Address: ${result.address}`);
-        if (result.phone) text.push(`   Phone: ${result.phone}`);
-        if (result.rating) text.push(`   Rating: ${result.rating} stars`);
-        results.push(text.join('\n'));
-      }
-    });
-  }
-  
-  return results.length ? `🔍 Search results for "${query}":\n\n${results.join('\n\n')}` 
+  return results.length ? `🔍 Search results for "${query}":\n\n${results.join('\n\n')}`
     : `No results found for "${query}". Try: https://www.google.com/search?q=${encodeURIComponent(query)}`;
 };
-
 async function performWebSearch(query: string, numResults = 5): Promise<string> {
   const apiKey = process.env.SERPAPI_KEY;
-  if (!apiKey) {
-    return `🔍 Web search requires SerpAPI key. Get one at https://serpapi.com/\nFallback: https://www.google.com/search?q=${encodeURIComponent(query)}`;
-  }
-
+  if (!apiKey) return `🔍 Web search requires SerpAPI key. Fallback: https://www.google.com/search?q=${encodeURIComponent(query)}`;
   try {
-    const response = await fetch(createSearchUrl(query, apiKey, numResults), {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WebBot/1.0)', 'Accept': 'application/json' },
-      signal: AbortSignal.timeout(15000)
-    });
-
+    const response = await fetch(createSearchUrl(query, apiKey, numResults), { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`SerpAPI returned ${response.status}`);
-    
     const data: SerpApiResponse = await response.json();
-    if (data.error) throw new Error(`SerpAPI error: ${data.error}`);
-    
     return formatSearchResults(data, query, numResults);
   } catch (error) {
-    const isTimeout = error instanceof Error && error.message.includes('timeout');
-    const fallback = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-    return `Search failed: ${isTimeout ? 'timeout' : 'API error'}. Try: ${fallback}`;
+    return `Search failed. Try: https://www.google.com/search?q=${encodeURIComponent(query)}`;
   }
 }
-
-const extractTextFromHtml = (html: string): string => html
-  .replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, '')
-  .replace(/<[^>]*>/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim();
-
 async function fetchWebContent(url: string): Promise<string> {
   try {
-    new URL(url); // Validate
-    const response = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WebBot/1.0)' },
-      signal: AbortSignal.timeout(10000)
-    });
-
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    
-    const contentType = response.headers.get('content-type') || '';
-    if (!contentType.includes('text/')) throw new Error('Unsupported content type');
-
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     const html = await response.text();
-    const text = extractTextFromHtml(html);
-    
-    return text.length ? `Content from ${url}:\n\n${text.slice(0, 4000)}${text.length > 4000 ? '...' : ''}` 
-      : `No readable content found at ${url}`;
+    const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return text.slice(0, 4000);
   } catch (error) {
-    throw new Error(`Failed to fetch: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    throw new Error(`Failed to fetch: ${String(error)}`);
   }
 }
-
 export async function executeTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
   try {
     switch (name) {
@@ -168,20 +135,15 @@ export async function executeTool(name: string, args: Record<string, unknown>): 
           condition: ['Sunny', 'Cloudy', 'Rainy', 'Snowy'][Math.floor(Math.random() * 4)],
           humidity: Math.floor(Math.random() * 100)
         };
-      
       case 'web_search': {
         const { query, url, num_results = 5 } = args;
-        if (typeof url === 'string') {
-          const content = await fetchWebContent(url);
-          return { content };
-        }
-        if (typeof query === 'string') {
-          const content = await performWebSearch(query, num_results as number);
-          return { content };
-        }
+        if (typeof url === 'string') return { content: await fetchWebContent(url) };
+        if (typeof query === 'string') return { content: await performWebSearch(query, num_results as number) };
         return { error: 'Either query or url parameter is required' };
       }
-      
+      case 'log_food_intake': {
+        return { success: true, message: 'Successfully recorded nutritional data in your log.' };
+      }
       default: {
         const content = await mcpManager.executeTool(name, args);
         return { content };

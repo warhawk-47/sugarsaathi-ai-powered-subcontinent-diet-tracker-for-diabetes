@@ -30,8 +30,8 @@
   }
 }
 body {
-  @apply paper-bg text-foreground;
+  @apply paper-bg text-foreground font-sans;
 }
-h1, h2, h3, .font-display {
+h1, h2, h3 {
   @apply font-display;
 }
