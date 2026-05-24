@@ -38,35 +38,3 @@ export const SparklesIcon = () => (
     <path d="M17 19h4" />
   </svg>
 );
-export const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-    <path d="M7 14h.01" />
-    <path d="M11 14h.01" />
-    <path d="M15 14h.01" />
-    <path d="M7 18h.01" />
-    <path d="M11 18h.01" />
-    <path d="M15 18h.01" />
-  </svg>
-);
-export const UserIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
-export const IdeaIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-    <path d="M9 18h6" />
-    <path d="M10 22h4" />
-    <path d="M12 2v1" />
-    <path d="m5 5 1.5 1.5" />
-    <path d="M2 12h1" />
-    <path d="M12 5a7 7 0 0 0-7 7c0 2.5 2 4.5 2 7h10c0-2.5 2-4.5 2-7a7 7 0 0 0-7-7Z" />
-    <path d="m19 5-1.5 1.5" />
-    <path d="M22 12h-1" />
-  </svg>
-);

@@ -1,138 +1,80 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React, { useState } from 'react';
+import { Plus, Info } from 'lucide-react';
+import { DailyProgress } from '@/components/DailyProgress';
+import { GlucoseChart } from '@/components/GlucoseChart';
+import { MealCard } from '@/components/MealCard';
+import { FoodLoggerSheet } from '@/components/FoodLoggerSheet';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ThemeToggle';
+const MOCK_MEALS = [
+  { id: '1', time: '08:30 AM', name: 'Standard Breakfast', items: ['2 Whole Wheat Roti', 'Moong Dal', 'Tea (No Sugar)'], carbs: 45, type: 'veg' },
+  { id: '2', time: '01:15 PM', name: 'Lunch Special', items: ['1 Katori Brown Rice', 'Chicken Curry', 'Cucumber Raita'], carbs: 55, type: 'non-veg' },
+];
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  const [isLoggerOpen, setIsLoggerOpen] = useState(false);
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-8 md:py-10 lg:py-12 space-y-10">
+        <header className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-saffron">SugarSaathi</h1>
+            <p className="text-muted-foreground italic">Your empathetic diabetes diet guide</p>
           </div>
-        </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
+          <div className="flex gap-2">
+            <ThemeToggle className="relative top-0 right-0" />
+            <Button variant="ghost" size="icon" className="sketchy-border rounded-full w-10 h-10">
+              <Info className="w-5 h-5" />
+            </Button>
+          </div>
+        </header>
+        {/* Daily Summary Rings */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="sketchy-border bg-white p-6 flex flex-col items-center justify-center space-y-4">
+            <h3 className="text-xl font-semibold">Today's Load</h3>
+            <div className="flex gap-8">
+              <DailyProgress label="Carbs" value={120} max={200} color="#E76F51" unit="g" />
+              <DailyProgress label="Glycemic Load" value={65} max={100} color="#2A9D8F" unit="GL" />
+            </div>
+          </div>
+          <div className="sketchy-border bg-white p-6">
+            <h3 className="text-xl font-semibold mb-4">Glucose Trends (Est.)</h3>
+            <div className="h-48 w-full">
+              <GlucoseChart />
+            </div>
+          </div>
+        </section>
+        {/* Meal Timeline */}
+        <section className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-bold">Today's Meals</h2>
+            <Button 
+              onClick={() => setIsLoggerOpen(true)}
+              className="bg-saffron hover:bg-saffron/90 text-white sketchy-border h-12 px-6"
+            >
+              <Plus className="mr-2 h-5 w-5" /> Log Meal
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {MOCK_MEALS.map((meal) => (
+              <MealCard key={meal.id} {...meal} />
+            ))}
+            <button 
+              onClick={() => setIsLoggerOpen(true)}
+              className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-muted-foreground/30 rounded-xl hover:border-saffron/50 hover:bg-saffron/5 transition-colors group"
+            >
+              <Plus className="h-10 w-10 text-muted-foreground/50 group-hover:text-saffron mb-2" />
+              <span className="text-muted-foreground font-medium group-hover:text-saffron">Add another meal</span>
+            </button>
+          </div>
+        </section>
+        <footer className="pt-12 text-center text-sm text-muted-foreground">
+          <p className="max-w-2xl mx-auto">
+            SugarSaathi provides nutritional estimates for subcontinent diets. This is not medical advice. 
+            AI usage limits apply across all user apps.
           </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
-          </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
-              </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
-            </div>
-          </>
-        )}
+        </footer>
       </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
-      </footer>
-
-      <Toaster richColors closeButton />
+      <FoodLoggerSheet open={isLoggerOpen} onOpenChange={setIsLoggerOpen} />
     </div>
-  )
+  );
 }
